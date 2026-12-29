@@ -267,7 +267,7 @@ public class ConsoleEntity extends BlockEntity implements BlockEntitySubLevelAct
             holdY = heightNow;
             level3d.set(nose);
         }
-        Vector3d dv = level3d.sub(velocity, new Vector3d()).mul(Math.min(1, 2.2 * agility * dt));
+        Vector3d dv = level3d.sub(velocity, new Vector3d()).mul(Math.min(1, 4 * dt));
         dv.y += 11 * dt;
 
         Quaterniond error = wanted.mul(new Quaterniond(rot).conjugate(), new Quaterniond());
@@ -335,7 +335,7 @@ public class ConsoleEntity extends BlockEntity implements BlockEntitySubLevelAct
 
         var size = ship.boundingBox();
         double agility = Math.max(0.5, Math.min(1.4, 8 / Math.max(1, Math.max(size.maxX() - size.minX(), size.maxZ() - size.minZ()))));
-        turn += ((jumping ? 0 : axis(InputPayload.LEFT, InputPayload.RIGHT)) - turn) * Math.min(1, 4 * dt);
+        turn += ((jumping ? 0 : axis(InputPayload.LEFT, InputPayload.RIGHT)) - turn) * Math.min(1, 2.2 * agility * dt);
         lift += ((jumping ? 0 : axis(InputPayload.UP, InputPayload.DOWN)) - lift) * Math.min(1, 5 * dt);
 
         int engines = EngineEntity.count(ship, level.getGameTime());
