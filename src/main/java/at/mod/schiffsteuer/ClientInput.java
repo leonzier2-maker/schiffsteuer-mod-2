@@ -16,6 +16,7 @@ import org.lwjgl.glfw.GLFW;
 @EventBusSubscriber(modid = Mod_.ID, value = Dist.CLIENT)
 public class ClientInput {
     private static int throttle;
+    private static float tilt, lastTilt;
     private static boolean hWasDown, jWasDown, mWasDown, mouseMode;
     private static double lastX, lastY;
     private static int brakeHold, lastJump;
@@ -29,6 +30,16 @@ public class ClientInput {
     static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) StatePayload.current = new StatePayload(false, 0, 0, 0, 0);
+        lastTilt = tilt;
+        float wanted = 0;
+        if (flying() && mc.screen == null) {
+            if (mc.options.keyLeft.isDown()) wanted -= 7;
+            if (mc.options.keyRight.isDown()) wanted += 7;
+            long win = mc.getWindow().getWindow();
+            if (mouseMode && InputConstants.isKeyDown(win, GLFW.GLFW_KEY_Q)) wanted -= 12;
+            if (mouseMode && InputConstants.isKeyDown(win, GLFW.GLFW_KEY_E)) wanted += 12;
+        }
+        tilt += (wanted - tilt) * 0.12f;
         if (!flying()) {
             throttle = 0;
             mouseMode = false;
@@ -108,6 +119,13 @@ public class ClientInput {
             event.setCanceled(true);
             event.setSwingHand(false);
         }
+    }
+
+    /** Kamera legt sich beim Lenken und Rollen in die Kurve. */
+    @SubscribeEvent
+    static void camera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        float roll = lastTilt + (tilt - lastTilt) * (float) event.getPartialTick();
+        event.setRoll(event.getRoll() + roll);
     }
 
     @SubscribeEvent

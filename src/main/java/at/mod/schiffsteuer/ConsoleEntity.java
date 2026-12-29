@@ -35,6 +35,9 @@ public class ConsoleEntity extends BlockEntity implements BlockEntitySubLevelAct
     private int countdown, travel, grace; // Hyperraum
     private int jumpX, jumpZ;
     private Vector3d destination;
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> AHEAD =
+            net.minecraft.server.level.TicketType.create("schiffsteuer_voraus",
+                    java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 100);
     private Quaterniond base;            // Lage beim Einschalten der Maussteuerung
     private Vector3d baseForward, baseRight;
     private double aimYaw, aimPitch, aimRoll;
@@ -128,6 +131,7 @@ public class ConsoleEntity extends BlockEntity implements BlockEntitySubLevelAct
     @Override
     public void sable$tick(ServerSubLevel ship) {
         lastShip = ship;
+        if (pilot != null) loadAhead(ship);
         if (grace > 0) grace--;
         if (pilot == null) return;
         if (countdown > 0) {
@@ -139,6 +143,19 @@ public class ConsoleEntity extends BlockEntity implements BlockEntitySubLevelAct
             }
         } else if (travel > 0 && --travel == 0) {
             destination = findFreeSpot(ship);
+        }
+    }
+
+    /** Laedt das Gebiet um das Schiff und in Flugrichtung, bevor es dort ankommt. */
+    private void loadAhead(ServerSubLevel ship) {
+        if (!(level instanceof ServerLevel server) || level.getGameTime() % 5 != 0) return;
+        var pos = ship.logicalPose().position();
+        var last = ship.lastPose().position();
+        double vx = (pos.x() - last.x()) * 20, vz = (pos.z() - last.z()) * 20; // Bloecke pro Sekunde
+        for (int seconds = 0; seconds <= 3; seconds++) {
+            var chunk = new net.minecraft.world.level.ChunkPos(
+                    ((int) Math.floor(pos.x() + vx * seconds)) >> 4, ((int) Math.floor(pos.z() + vz * seconds)) >> 4);
+            server.getChunkSource().addRegionTicket(AHEAD, chunk, 4, chunk);
         }
     }
 
@@ -250,7 +267,7 @@ public class ConsoleEntity extends BlockEntity implements BlockEntitySubLevelAct
             holdY = heightNow;
             level3d.set(nose);
         }
-        Vector3d dv = level3d.sub(velocity, new Vector3d()).mul(Math.min(1, 4 * dt));
+        Vector3d dv = level3d.sub(velocity, new Vector3d()).mul(Math.min(1, 2.2 * agility * dt));
         dv.y += 11 * dt;
 
         Quaterniond error = wanted.mul(new Quaterniond(rot).conjugate(), new Quaterniond());
@@ -300,7 +317,8 @@ public class ConsoleEntity extends BlockEntity implements BlockEntitySubLevelAct
         }
         // Antrieb laeuft im Schwebemodus immer, sonst nur solange der Pilot lenkt
         boolean thrust = pilot != null && (throttle != 0 || (keys & (InputPayload.UP | InputPayload.DOWN)) != 0);
-        if (!holding && !thrust && !jumping) {
+        boolean space = ship.logicalPose().position().y() > 500; // Weltall: keine Schwerkraft
+        if (!holding && !thrust && !jumping && !space) {
             holdY = Double.NaN;
             return;
         }
@@ -315,15 +333,23 @@ public class ConsoleEntity extends BlockEntity implements BlockEntitySubLevelAct
         speedNow = velocity.length();
         heightNow = ship.logicalPose().position().y();
 
+        var size = ship.boundingBox();
+        double agility = Math.max(0.5, Math.min(1.4, 8 / Math.max(1, Math.max(size.maxX() - size.minX(), size.maxZ() - size.minZ()))));
         turn += ((jumping ? 0 : axis(InputPayload.LEFT, InputPayload.RIGHT)) - turn) * Math.min(1, 4 * dt);
         lift += ((jumping ? 0 : axis(InputPayload.UP, InputPayload.DOWN)) - lift) * Math.min(1, 5 * dt);
 
         int engines = EngineEntity.count(ship, level.getGameTime());
         double top = Math.min(72, 40 + 8 * engines);
-        if (getBlockState().is(Mod_.CREATIVE.get())) top = 200;
+        if (getBlockState().is(Mod_.CREATIVE.get())) top = 100;
         if ((keys & InputPayload.BOOST) != 0) top *= 1.6;
         double run = countdown > 0 && countdown <= 30 ? 40 : 0;
         Vector3d target = forward.mul(jumping ? run : throttle / 100.0 * top);
+        // Ist das Gebiet voraus noch nicht geladen, wartet das Schiff kurz
+        if (level instanceof ServerLevel server && target.lengthSquared() > 1) {
+            var p = ship.logicalPose().position();
+            Vector3d next = new Vector3d(target).mul(0.75).add(p.x(), p.y(), p.z());
+            if (!server.isPositionEntityTicking(BlockPos.containing(next.x, next.y, next.z))) target.mul(0.1);
+        }
         // seitlich ausweichen
         double side = jumping ? 0 : axis(InputPayload.DODGE_RIGHT, InputPayload.DODGE_LEFT) * 18;
         Direction d = getBlockState().getValue(ConsoleBlock.FACING).getClockWise();
@@ -345,8 +371,17 @@ public class ConsoleEntity extends BlockEntity implements BlockEntitySubLevelAct
         }
         base = null;
 
+        // Im All treibt das Schiff ohne Schub weiter (H bremst)
+        if (space && !holding && !jumping && throttle == 0) {
+            target.x = velocity.x;
+            target.z = velocity.z;
+            if (axis(InputPayload.UP, InputPayload.DOWN) == 0) {
+                target.y = velocity.y;
+                holdY = Double.NaN;
+            }
+        }
         // Bremsen greift deutlich staerker als Beschleunigen
-        double braking = Math.hypot(target.x, target.z) < Math.hypot(velocity.x, velocity.z) ? 9 : 3;
+        double braking = Math.hypot(target.x, target.z) < Math.hypot(velocity.x, velocity.z) ? 8 : 1.4 * agility;
         Vector3d dv = target.sub(velocity).mul(Math.min(1, braking * dt), Math.min(1, 6 * dt), Math.min(1, braking * dt));
         dv.y += 11 * dt; // Schwerkraft ausgleichen
 
