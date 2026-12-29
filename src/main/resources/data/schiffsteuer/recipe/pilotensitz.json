@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "W  ",
+  "WW ",
+  "SCS"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:leather"
+  },
+  "S": {
+   "item": "create:brass_sheet"
+  },
+  "C": {
+   "item": "create:brass_casing"
+  }
+ },
+ "result": {
+  "id": "schiffsteuer:pilotensitz",
+  "count": 1
+ }
+}

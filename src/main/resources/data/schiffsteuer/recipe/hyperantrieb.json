@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " E ",
+  "EPE",
+  "SCS"
+ ],
+ "key": {
+  "E": {
+   "item": "create:electron_tube"
+  },
+  "P": {
+   "item": "create:precision_mechanism"
+  },
+  "S": {
+   "item": "create:brass_sheet"
+  },
+  "C": {
+   "item": "create:brass_casing"
+  }
+ },
+ "result": {
+  "id": "schiffsteuer:hyperantrieb",
+  "count": 1
+ }
+}

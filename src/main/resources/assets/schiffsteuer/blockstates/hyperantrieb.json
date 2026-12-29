@@ -1,0 +1,30 @@
+{
+ "variants": {
+  "facing=up": {
+   "model": "schiffsteuer:block/hyperantrieb"
+  },
+  "facing=down": {
+   "model": "schiffsteuer:block/hyperantrieb",
+   "x": 180
+  },
+  "facing=north": {
+   "model": "schiffsteuer:block/hyperantrieb",
+   "x": 90
+  },
+  "facing=south": {
+   "model": "schiffsteuer:block/hyperantrieb",
+   "x": 90,
+   "y": 180
+  },
+  "facing=east": {
+   "model": "schiffsteuer:block/hyperantrieb",
+   "x": 90,
+   "y": 90
+  },
+  "facing=west": {
+   "model": "schiffsteuer:block/hyperantrieb",
+   "x": 90,
+   "y": 270
+  }
+ }
+}

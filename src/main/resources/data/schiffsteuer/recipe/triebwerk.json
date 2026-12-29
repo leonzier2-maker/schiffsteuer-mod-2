@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "SS ",
+  "CCR",
+  "SS "
+ ],
+ "key": {
+  "S": {
+   "item": "create:brass_sheet"
+  },
+  "C": {
+   "item": "create:brass_casing"
+  },
+  "R": {
+   "item": "create:propeller"
+  }
+ },
+ "result": {
+  "id": "schiffsteuer:triebwerk",
+  "count": 1
+ }
+}

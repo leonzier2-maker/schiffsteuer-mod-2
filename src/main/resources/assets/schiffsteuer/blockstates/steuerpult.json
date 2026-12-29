@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "schiffsteuer:block/steuerpult",
+   "y": 0
+  },
+  "facing=east": {
+   "model": "schiffsteuer:block/steuerpult",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "schiffsteuer:block/steuerpult",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "schiffsteuer:block/steuerpult",
+   "y": 270
+  }
+ }
+}

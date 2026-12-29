@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "   ",
+  "SSE",
+  "CP "
+ ],
+ "key": {
+  "S": {
+   "item": "create:brass_sheet"
+  },
+  "E": {
+   "item": "create:electron_tube"
+  },
+  "C": {
+   "item": "create:brass_casing"
+  },
+  "P": {
+   "item": "create:precision_mechanism"
+  }
+ },
+ "result": {
+  "id": "schiffsteuer:blaster",
+  "count": 1
+ }
+}
