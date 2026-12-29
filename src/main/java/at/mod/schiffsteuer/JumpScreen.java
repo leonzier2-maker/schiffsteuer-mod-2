@@ -20,6 +20,15 @@ public class JumpScreen extends Screen {
         z = box(height / 2, "Z", (int) minecraft.player.getZ());
         addRenderableWidget(Button.builder(Component.literal("SPRINGEN"), b -> jump())
                 .bounds(width / 2 - 60, height / 2 + 30, 120, 20).build());
+        planet("Mond", Planets.MOON_X, width / 2 - 60);
+        planet("Mars", Planets.MARS_X, width / 2 + 2);
+    }
+
+    private void planet(String name, int targetX, int left) {
+        addRenderableWidget(Button.builder(Component.literal(name), b -> {
+            PacketDistributor.sendToServer(new JumpPayload(targetX, 0));
+            onClose();
+        }).bounds(left, height / 2 + 54, 58, 20).build());
     }
 
     private EditBox box(int y, String name, int value) {
